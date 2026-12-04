@@ -7,6 +7,9 @@ your screen.
 
 Built with Electron, TypeScript, Vite, and the OpenAI Agents SDK.
 
+The Electron app, UI, and assets are all from CyberMoonie's capri-macos repository.
+I just took their UI and attached my own brain/backend to it to create the Capri I would use.
+
 ## How it works
 
 - **`src/main.ts`** — the Electron main process. Creates a frameless, transparent,

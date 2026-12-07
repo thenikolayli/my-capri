@@ -253,8 +253,14 @@ async function boot() {
         note: "An AI answers as Capri. It can read and edit files and look at your screen.",
         noteTag: "AI",
         onSend: (text: string) => send(text),
+        onPickDir: () => pickDir(),
       },
     });
+  };
+  const pickDir = async (): Promise<void> => {
+    if (sending) return;
+    const res = await host.chatPickDir();
+    if (res.ok) panel.setDirPicked(true);
   };
   const send = async (text: string) => {
     if (sending) return;

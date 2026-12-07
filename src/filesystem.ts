@@ -61,12 +61,10 @@ export const switchDirTool = tool({
 });
 
 // opens a directory by creating a new filesystem mcp server and adds it to the agent
-async function openDir(
+export async function openDir(
   absolutePath: string,
   runContext: RunContext<CustomAgentContext>,
 ) {
-  console.log(process.execPath);
-
   const newServer = new MCPServerStdio({
     name: `Filesystem MCP Server for ${absolutePath}`,
     command: process.execPath,
@@ -86,7 +84,7 @@ async function openDir(
 }
 
 // closes a directory by closing and removing its filesystem mcp server
-async function closeDir(
+export async function closeDir(
   absolutePath: string,
   runContext: RunContext<CustomAgentContext>,
 ) {

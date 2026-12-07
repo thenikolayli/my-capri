@@ -10,7 +10,8 @@ import { FuseV1Options, FuseVersion } from "@electron/fuses";
 const config: ForgeConfig = {
   packagerConfig: {
     asar: {
-      unpack: "**/node_modules/{node-screenshots*,@modelcontextprotocol*}/**",
+      unpack:
+        "**/node_modules/{node-screenshots*,@modelcontextprotocol*,@brave*}/**",
     },
     // The Vite plugin drops node_modules by default (it assumes everything is
     // bundled). Our main process externalizes runtime deps (node-screenshots,

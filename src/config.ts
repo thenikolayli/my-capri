@@ -1,5 +1,6 @@
 import { app } from "electron";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
 // The whole configuration: where the model lives, what key to use, and which model.
@@ -11,6 +12,7 @@ export interface CapriConfig {
   scale: number;
   muted: boolean;
   volume: number;
+  braveAPIKey: string;
 }
 
 const DEFAULTS: CapriConfig = {
@@ -20,6 +22,7 @@ const DEFAULTS: CapriConfig = {
   scale: 0.6,
   muted: false,
   volume: 0.7,
+  braveAPIKey: "",
 };
 
 let cache: CapriConfig | null = null;
@@ -28,36 +31,16 @@ function file(): string {
   return path.join(app.getPath("userData"), "config.json");
 }
 
-function envDefaults(): Partial<CapriConfig> {
-  // A .env from the working directory, or the brain's src/.env, as a dev convenience.
-  // The JSON config file is the real source of truth and always wins.
-  for (const p of [".env", "src/.env"]) {
-    try {
-      process.loadEnvFile?.(p);
-      break;
-    } catch {
-      // not there, try the next
-    }
-  }
-  const from = (key: string): string | undefined =>
-    process.env[key]?.trim() || undefined;
-  return {
-    baseURL: from("BASE_URL"),
-    apiKey: from("API_KEY"),
-    model: from("MODEL"),
-  };
-}
-
 export function load(fresh = false): CapriConfig {
   if (cache && !fresh) return cache;
   try {
     cache = {
       ...DEFAULTS,
-      ...envDefaults(),
       ...JSON.parse(readFileSync(file(), "utf8")),
     };
   } catch {
-    cache = { ...DEFAULTS, ...envDefaults() };
+    cache = { ...DEFAULTS };
+    writeFileSync(file(), JSON.stringify(DEFAULTS, null, 2));
   }
   return cache as CapriConfig;
 }

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, screen } from "electron";
+import { app, BrowserWindow, ipcMain, screen, dialog } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
 import { CustomAgent } from "./customAgent.ts";
@@ -13,6 +13,9 @@ if (started) {
 let overlay: BrowserWindow | null = null;
 let agent: CustomAgent | undefined;
 let agentReady: Promise<CustomAgent | undefined> | null = null;
+// The directory she works in, remembered here (not in the renderer) and appended
+// to each message so the agent knows where it's allowed to read and write.
+let workingDir: string | undefined;
 
 function ensureAgent() {
   agentReady ??= CustomAgent.create()
@@ -148,10 +151,31 @@ ipcMain.handle("chat:send", async (_e, request: { text?: string }) => {
 
   const a = agent ?? (await ensureAgent());
   if (!a) return { ok: false, data: "No model configured." };
-  return await a.sendMessage(text);
+  // The working directory lives in the backend, so the renderer's message stays clean.
+  const prompt = workingDir
+    ? `[Working directory: ${workingDir}]\n\n${text}`
+    : text;
+  return await a.sendMessage(prompt);
 });
 
-// Her panel's copy-to-clipboard is out of scope; keep a stub so the interface's call is safe.
+ipcMain.handle("chat:pickDir", async (event) => {
+  const { canceled, filePaths } = await dialog.showOpenDialog(
+    BrowserWindow.fromWebContents(event.sender)!,
+    {
+      properties: ["openDirectory"],
+    },
+  );
+  const dir = canceled ? undefined : filePaths[0];
+  if (!dir) return { ok: false, data: "" };
+
+  // Give the agent filesystem access to the chosen directory right away.
+  const a = agent ?? (await ensureAgent());
+  if (a) await a.setWorkingDir(dir);
+  workingDir = dir;
+  return { ok: true, data: dir };
+});
+
+// Her panel's copy-to-clipboard is out of scope; keep a stub so the  interface's call is safe.
 ipcMain.handle("panel:copy", async () => ({ ok: false }));
 
 ipcMain.handle("panel:snap", async () => ({ ok: false, data: "" }));

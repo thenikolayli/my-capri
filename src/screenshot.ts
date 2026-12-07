@@ -25,9 +25,11 @@ function announceLook() {
 export const lookAtScreenTool = tool({
   name: "look_at_screen",
   description:
-    "Takes a screenshot of the current screen and looks at it." +
-    "If the prompt asks a question but doesn't have enough context for you to answer, " +
-    "use this tool to look at the screen.",
+    "Takes a screenshot of the current screen and looks at it. " +
+    "Call this proactively whenever the user's message is vague, ambiguous, or references " +
+    "something without saying what it is (e.g. 'what's this about', 'this one', 'how should I do that'), " +
+    "or whenever you need current on-screen context to answer accurately. " +
+    "Do not ask the user to clarify before looking — look first.",
   parameters: z.object({}),
   execute: async () => {
     // the animation plays while the screenshot is taken

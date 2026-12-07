@@ -29,6 +29,7 @@ export interface Host {
   }>;
   listSounds(): Promise<Array<{ name: string; url: string }>>;
   chatSend(request: { text: string }): Promise<{ ok: boolean; data: string }>;
+  chatPickDir(): Promise<{ ok: boolean; data: string }>;
   onLook(fn: () => void): () => void;
   copyImage(rect: unknown): Promise<{ ok: boolean }>;
   openMenu(): void;
